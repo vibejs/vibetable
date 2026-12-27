@@ -27,6 +27,7 @@ const table = useTable({
     name: ['Cloud workspace', 'Display stand', 'Design review'][index % 3] + ' ' + (index + 1),
   })),
   columns,
+  getRowId: (row) => row.id,
   initialState: { pagination: { pageIndex: 0, pageSize: 10 } },
 });
 const minimumPrice = computed(() => {

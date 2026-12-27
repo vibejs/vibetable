@@ -6,6 +6,7 @@ const table = useTable({
   features: tableFeatures({ rowSelectionFeature }),
   data: [{ name: 'Ada' }],
   columns: [{ accessorKey: 'name' }],
+  getRowId: (row) => row.name,
 });
 </script>
 <template>
@@ -14,10 +15,10 @@ const table = useTable({
       type="button"
       @click="
         count++;
-        table.getRow('0').toggleSelected();
+        table.getRow('Ada').toggleSelected();
       "
     >
-      {{ count }} / {{ table.getRow('0').getIsSelected() }}
+      {{ count }} / {{ table.getRow('Ada').getIsSelected() }}
     </button>
     <p>Original template</p>
   </div>

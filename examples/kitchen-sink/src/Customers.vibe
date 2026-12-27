@@ -8,6 +8,7 @@ const table = useTable({
   features,
   data: records.slice(0, 8),
   columns,
+  getRowId: (row) => row.id,
   initialState: { sorting: [{ id: 'name', desc: false }] },
 });
 </script>
