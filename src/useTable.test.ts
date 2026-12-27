@@ -84,7 +84,8 @@ describe('native options and lifecycle', () => {
   it('supports whole-options refs and reactive objects, drops removed controlled state', () =>
     scoped(() => {
       const state = reactive<{ sorting?: SortingState }>({ sorting: [{ id: 'age', desc: false }] });
-      const input = shallowRef({ features, data: people, columns, state });
+      const getRowId = (row: Person) => row.id;
+      const input = shallowRef({ features, data: people, columns, getRowId, state });
       const table = useTable(input);
       expect(table.atoms.sorting.get()).toEqual(state.sorting);
       state.sorting = [{ id: 'age', desc: true }];
@@ -99,7 +100,9 @@ describe('native options and lifecycle', () => {
     const scope = effectScope();
     const data = shallowRef(people);
     const observer = vi.fn<(value: SortingState) => void>();
-    const table = scope.run(() => useTable({ features, data, columns }))!;
+    const table = scope.run(() =>
+      useTable({ features, data, columns, getRowId: (row) => row.id }),
+    )!;
     scope.run(() => table.atoms.sorting.subscribe(observer));
     table.setSorting([{ id: 'age', desc: false }]);
     expect(observer).toHaveBeenCalledTimes(1);
@@ -110,6 +113,28 @@ describe('native options and lifecycle', () => {
     subscription.unsubscribe();
     expect(observer).toHaveBeenCalledTimes(1);
   });
+  it('warns once when rows can be selected but have no id', () =>
+    scoped(() => {
+      const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+      make();
+      useTable({ features: tableFeatures({}), data: people, columns: [] });
+      const data = shallowRef(people);
+      const enabled = ref(false);
+      const table = useTable(() => ({
+        features,
+        data,
+        columns,
+        enableRowSelection: enabled.value,
+      }));
+      expect(warn).not.toHaveBeenCalled();
+      enabled.value = true;
+      expect(warn).toHaveBeenCalledExactlyOnceWith(expect.stringContaining('Set getRowId'));
+      table.getRow('0').toggleSelected();
+      expect(table.getSelectedRowModel().rows[0].original.name).toBe('Ada');
+      data.value = people.slice(1);
+      expect(table.getSelectedRowModel().rows[0].original.name).toBe('Grace');
+      expect(warn).toHaveBeenCalledTimes(1);
+    }));
   it('disposes the bridge if construction fails', () =>
     scoped(() => {
       const options = {
@@ -284,6 +309,7 @@ describe('controlled state and fine-grained updates', () => {
         features,
         data: () => people,
         columns: () => columns,
+        getRowId: (row) => row.id,
         state: computed(() => ({ sorting, pagination: () => pagination.value })),
         onSortingChange: (updater) => {
           sorting.value = functionalUpdate(updater, sorting.value);
@@ -388,11 +414,12 @@ describe('controlled state and fine-grained updates', () => {
         features: f,
         data: Array.from({ length: 50000 }, (_, id) => ({ id, value: id })),
         columns: [{ accessorKey: 'value' }],
+        getRowId: (row) => `row-${row.id}`,
       });
       expect(Object.keys(table.atoms).sort()).toEqual(['pagination', 'rowSelection']);
       const model = table.getRowModel();
       expect(model.rows).toHaveLength(50000);
-      table.getRow('0').toggleSelected();
+      table.getRow('row-0').toggleSelected();
       expect(table.getRowModel()).toBe(model);
       expectTypeOf(table.atoms.pagination.get()).toEqualTypeOf<PaginationState>();
     }));

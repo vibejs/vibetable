@@ -42,6 +42,19 @@ function resolveOptions<TFeatures extends TableFeatures, TData extends RowData>(
   return resolved as TableOptions<TFeatures, TData>;
 }
 
+/** Without getRowId the id of a row is its index, so new data puts a selection on another row. */
+function selectsByIndex(options: {
+  readonly features: TableFeatures;
+  readonly enableRowSelection?: unknown;
+  readonly getRowId?: unknown;
+}): boolean {
+  return (
+    !!options.features.rowSelectionFeature &&
+    options.enableRowSelection !== false &&
+    !options.getRowId
+  );
+}
+
 /**
  * Constructs one stable headless table, owned by the current component/effect scope.
  * Read table/row/column methods inside templates, computed values, or watchers to track them.
@@ -54,7 +67,16 @@ export function useTable<TFeatures extends TableFeatures, TData extends RowData>
     throw new Error('useTable() requires an active component or effect scope.');
   const reactivity = vibeReactivity();
   try {
+    let warned = false;
+    const checkRowId = (next: TableOptions<TFeatures, TData>) => {
+      if (warned || !selectsByIndex(next)) return;
+      warned = true;
+      console.warn(
+        'useTable(): rows can be selected, but they have no id. Their index is used instead, so new data puts a selection on other rows. Set getRowId, such as (row) => row.id, or enableRowSelection: false.',
+      );
+    };
     const initial = resolveOptions(options);
+    checkRowId(initial);
     const table = constructTable({
       ...initial,
       features: { ...initial.features, coreReactivityFeature: reactivity },
@@ -63,7 +85,10 @@ export function useTable<TFeatures extends TableFeatures, TData extends RowData>
     // Watch's callback runs untracked; Core reads cannot become option-source dependencies.
     watch(
       () => resolveOptions(options),
-      (next) => table.setOptions(next),
+      (next) => {
+        checkRowId(next);
+        table.setOptions(next);
+      },
       { flush: 'sync' },
     );
     return table;

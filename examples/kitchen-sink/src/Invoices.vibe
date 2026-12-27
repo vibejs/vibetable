@@ -5,7 +5,13 @@ import DataTablePagination from './components/ui/DataTablePagination.vibe';
 import { features, columns } from './shared.ts';
 import { records } from './records.ts';
 const pagination = useTableAtom({ pageIndex: 0, pageSize: 10 });
-const table = useTable({ features, data: records, columns, atoms: { pagination } });
+const table = useTable({
+  features,
+  data: records,
+  columns,
+  getRowId: (row) => row.id,
+  atoms: { pagination },
+});
 </script>
 <template>
   <section class="space-y-4">

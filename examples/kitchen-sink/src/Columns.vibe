@@ -9,6 +9,7 @@ const table = useTable({
   features,
   data: records.slice(0, 6),
   columns,
+  getRowId: (row) => row.id,
   columnResizeMode: 'onChange',
 });
 </script>
