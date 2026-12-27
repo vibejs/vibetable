@@ -2,6 +2,8 @@
 
 **Headless tables for vibe.js, powered by TanStack Table.**
 
+> **Experimental.** For now this library only gets security fixes, fixes for data loss, and support for new vibe.js versions.
+
 `@usevibejs/table` is a native, fine-grained [vibe.js](https://vibejs.org) adapter for **TanStack Table Core v9**. Stable table instances, typed feature registration, reactive options and state atoms, and declarative `.vibe` cells. No DOM renderer, virtual DOM, CSS, React, or Vue dependency.
 
 ## Install
