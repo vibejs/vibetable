@@ -20,7 +20,7 @@ it('consumes the packed ESM package and declarations in an independent productio
   expect(manifest.name).toBe('@usevibejs/table');
   expect(manifest.dependencies['@tanstack/table-core']).toBe('9.3.1');
   expect(JSON.stringify(manifest)).not.toMatch(/catalog:|workspace:|link:|file:|\/Users\//);
-  expect(manifest.peerDependencies['@usevibejs/ui']).toBe('^0.1.0');
+  expect(manifest.peerDependencies['@usevibejs/ui']).toBe('^0.2.0');
   expect(manifest.sideEffects).toBe(false);
   const files = execFileSync('tar', ['-tzf', archive], { encoding: 'utf8' });
   expect(files).toContain('dist/index.js.map');
@@ -31,12 +31,12 @@ it('consumes the packed ESM package and declarations in an independent productio
     JSON.stringify({
       private: true,
       type: 'module',
-      dependencies: { '@usevibejs/table': `file:${archive}`, '@usevibejs/ui': '0.1.0' },
+      dependencies: { '@usevibejs/table': `file:${archive}`, '@usevibejs/ui': '0.2.0' },
       devDependencies: {
-        '@usevibejs/compiler': '0.1.0',
-        '@usevibejs/language-tools': '0.1.0',
+        '@usevibejs/compiler': '0.2.0',
+        '@usevibejs/language-tools': '0.2.0',
         typescript: '7.1.0-dev.20261015.1',
-        vite: '8.3.4',
+        vite: '8.3.8',
       },
     }),
   );

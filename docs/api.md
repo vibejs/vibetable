@@ -1,6 +1,6 @@
 # Public API reference
 
-The package's only runtime entry is `@usevibejs/table`. It is ESM, has no side effects, emits declarations/source maps, and peers on `@usevibejs/ui ^0.1.0`. TanStack Core and Store are exact pinned runtime dependencies. Virtualization and styled components are separate application dependencies.
+The package's only runtime entry is `@usevibejs/table`. It is ESM, has no side effects, emits declarations/source maps, and peers on `@usevibejs/ui ^0.2.0`. TanStack Core and Store are exact pinned runtime dependencies. Virtualization and styled components are separate application dependencies.
 
 | Adapter export                         | Contract                                                                                  |
 | -------------------------------------- | ----------------------------------------------------------------------------------------- |

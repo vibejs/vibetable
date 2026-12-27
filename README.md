@@ -13,7 +13,7 @@ pnpm add @usevibejs/table @usevibejs/ui
 pnpm add -D @usevibejs/compiler @usevibejs/language-tools vite
 ```
 
-`@usevibejs/ui` is a peer dependency. Compiler and UI versions must match; this release is verified against vibe.js 0.1.0.
+`@usevibejs/ui` is a peer dependency. Compiler and UI versions must match; this release is verified against vibe.js 0.2.
 
 ## Quick start
 

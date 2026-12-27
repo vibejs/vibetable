@@ -8,9 +8,9 @@ catalog:
   '@tanstack/store': 0.11.2
   '@tanstack/virtual-core': 3.19.7
   '@types/node': 24.19.2
-  '@usevibejs/ui': 0.1.0
-  '@usevibejs/compiler': 0.1.0
-  '@usevibejs/language-tools': 0.1.0
+  '@usevibejs/ui': 0.2.0
+  '@usevibejs/compiler': 0.2.0
+  '@usevibejs/language-tools': 0.2.0
   '@vitest/coverage-v8': 5.0.5
   '@tailwindcss/vite': 4.3.3
   '@fontsource-variable/geist': 5.3.0
@@ -24,7 +24,7 @@ catalog:
   playwright: 1.64.1
   tsdown: 0.23.1
   typescript: 7.0.2
-  vite: 8.3.4
+  vite: 8.3.8
   vitest: 5.0.5
 catalogs:
   ts-next:

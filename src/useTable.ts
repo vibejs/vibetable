@@ -43,16 +43,19 @@ function resolveOptions<TFeatures extends TableFeatures, TData extends RowData>(
 }
 
 /** Without getRowId the id of a row is its index, so new data puts a selection on another row. */
-function selectsByIndex(options: {
+function requireRowId(options: {
   readonly features: TableFeatures;
   readonly enableRowSelection?: unknown;
   readonly getRowId?: unknown;
-}): boolean {
-  return (
-    !!options.features.rowSelectionFeature &&
+}): void {
+  if (
+    options.features.rowSelectionFeature &&
     options.enableRowSelection !== false &&
     !options.getRowId
-  );
+  )
+    throw new Error(
+      'useTable(): rows can be selected, but they have no id. Their index is used instead, so new data puts a selection on other rows. Set getRowId, such as (row) => row.id, or enableRowSelection: false.',
+    );
 }
 
 /**
@@ -67,16 +70,8 @@ export function useTable<TFeatures extends TableFeatures, TData extends RowData>
     throw new Error('useTable() requires an active component or effect scope.');
   const reactivity = vibeReactivity();
   try {
-    let warned = false;
-    const checkRowId = (next: TableOptions<TFeatures, TData>) => {
-      if (warned || !selectsByIndex(next)) return;
-      warned = true;
-      console.warn(
-        'useTable(): rows can be selected, but they have no id. Their index is used instead, so new data puts a selection on other rows. Set getRowId, such as (row) => row.id, or enableRowSelection: false.',
-      );
-    };
     const initial = resolveOptions(options);
-    checkRowId(initial);
+    requireRowId(initial);
     const table = constructTable({
       ...initial,
       features: { ...initial.features, coreReactivityFeature: reactivity },
@@ -86,7 +81,7 @@ export function useTable<TFeatures extends TableFeatures, TData extends RowData>
     watch(
       () => resolveOptions(options),
       (next) => {
-        checkRowId(next);
+        requireRowId(next);
         table.setOptions(next);
       },
       { flush: 'sync' },

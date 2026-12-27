@@ -113,27 +113,23 @@ describe('native options and lifecycle', () => {
     subscription.unsubscribe();
     expect(observer).toHaveBeenCalledTimes(1);
   });
-  it('warns once when rows can be selected but have no id', () =>
+  it('refuses rows that can be selected but have no id', () =>
     scoped(() => {
-      const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
       make();
       useTable({ features: tableFeatures({}), data: people, columns: [] });
-      const data = shallowRef(people);
+      expect(() => useTable({ features, data: people, columns })).toThrow('Set getRowId');
       const enabled = ref(false);
       const table = useTable(() => ({
         features,
-        data,
+        data: people,
         columns,
         enableRowSelection: enabled.value,
       }));
-      expect(warn).not.toHaveBeenCalled();
+      const error = vi.spyOn(console, 'error').mockImplementation(() => {});
       enabled.value = true;
-      expect(warn).toHaveBeenCalledExactlyOnceWith(expect.stringContaining('Set getRowId'));
-      table.getRow('0').toggleSelected();
-      expect(table.getSelectedRowModel().rows[0].original.name).toBe('Ada');
-      data.value = people.slice(1);
-      expect(table.getSelectedRowModel().rows[0].original.name).toBe('Grace');
-      expect(warn).toHaveBeenCalledTimes(1);
+      expect(error).toHaveBeenCalledOnce();
+      expect(table.options.enableRowSelection).toBe(false);
+      error.mockRestore();
     }));
   it('disposes the bridge if construction fails', () =>
     scoped(() => {
